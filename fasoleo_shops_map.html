@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <title>Fasoleo – Shops in München</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    html, body { height:100%; margin:0; font-family: system-ui; }
+    #map { height:100%; width:100%; }
+    .legend {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: white;
+      padding: 10px;
+      border-radius: 6px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+      z-index: 1000;
+      font-size: 12px;
+      max-width: 280px;
+    }
+  </style>
+</head>
+<body>
+<div class="legend">
+  <b>Fasoleo – Local Shops München</b><br>
+  <small>Daten aus CSV<br>Klick auf Marker für Details</small>
+</div>
+<div id="map"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const shops = [
+  {name: "Hollerbusch Naturkost GmbH", address: "\"Daiserstr. 5", website: "https://www.instagram.com/hollerbuschnaturkost", status: "https://www.hollerbusch-naturkost.de/", contact: ""},
+  {name: "Tagwerk Biomarkt Schwabing", address: "\"Tengstraße 31", website: "https://www.instagram.com/tagwerk_unserebionachbarn/", status: "https://tagwerkcenter.net/einkaufen/tagwerk-biomaerkte/schwabing", contact: ""},
+  {name: "Herrmannsdorfer Neuhausen", address: "\"Nymphenburger Str. 187", website: "", status: "", contact: ""},
+  {name: "\"", address: "e.morra-bruno@herrmannsdorfer.de", website: "email sent(27/06)\"", status: "", contact: ""},
+  {name: "Naturkind", address: "\"St.-Magnus-Straße 34", website: "--", status: "--", contact: ""},
+  {name: "Grüner Zweig Biomarkt", address: "\"Fürstenrieder Str. 40", website: "https://www.instagram.com/gruener.zweig.biomarkt", status: "https://www.gruener-zweig-biomarkt.de/", contact: ""},
+  {name: "BioInsel", address: "\"Helene-Mayer-Ring 17", website: "", status: "http://www.bioinsel-olympiadorf.de/", contact: ""},
+  {name: "Bio am Romanplatz", address: "\"Notburgastraße 19", website: "--", status: "--", contact: ""},
+  {name: "Alles Gute Naturkost", address: "\"Pilgersheimer Str. 58", website: "--", status: "--", contact: ""},
+  {name: "Bio Market Neubiberg", address: "\"85579", website: "--", status: "--", contact: ""},
+  {name: "BioVolet - der Feine Biomarkt", address: "\"Herkomerpl. 2", website: "--", status: "--", contact: ""},
+  {name: "Biomarkt Bioparadies", address: "\"Lerchenfeldstraße 10", website: "--", status: "https://www.biomarkt.de/muenchen-lerchenfeldstrasse-10/marktseite", contact: ""},
+  {name: "BioMarkt Perlach im Mohrhof - München", address: "\"Ottobrunner Str. 133A", website: "https://instagram.com/biomarktperlach?igshid=OGQ5ZDc2ODk2ZA==)", status: "--", contact: ""},
+  {name: "\"Bio-Marktgemeinschaft eG", address: "Genossenschaft zur Vermarktung ökologisch erzeugter Produkte\"", website: "stemmerhof@biomarktgemeinschaft.de", status: "--", contact: "Email #2 sent (18/06)"},
+  {name: "\"Lebe Gesund: Bäckerei & vegane Bio-Lebensmittel in München", address: "frisches Gemüse – Bioladen & Biomarkt München mit Lieferservice\"", website: "--", status: "--", contact: "\"just come over and visit in Person -> difficult to visit"},
+  {name: "ÖkoEsel Neuhausen", address: "\"Helene-Weber-Allee 17", website: "https://www.instagram.com/oekoesel/", status: "--", contact: ""},
+  {name: "Halvatzis", address: "\"u. Hausbreite 2", website: "--", status: "--", contact: ""},
+  {name: "Blumen - Barnert", address: "\"Ungerestraße 124", website: "--", status: "--", contact: ""},
+  {name: "Made in Portugal & Brasil", address: "\"Karl-Theodor-Straße 18A", website: "https://www.instagram.com/madeinportugalbrasil_?igsh=cGJqejJxdXNyZmF4", status: "https://www.portugal-brasil.com/", contact: ""},
+  {name: "México mágico", address: "\"Türkenstrasse 96", website: "https://www.instagram.com/mexicomagico.de?igsh=dzdna2ptdXllNHc=", status: "mexicomagico.de", contact: "still no response\""},
+  {name: "Biomarkt Stemmerhof", address: "\"Plinganserstraße 6", website: "https://www.instagram.com/schmatz.naturkost?igsh=MWtweDRkZzJ2d29ydQ==", status: "www.biomarktgemeinschaft.de", contact: ""},
+  {name: "Servus Resi", address: "\"Kistlerhofstraße 111", website: "https://www.instagram.com/servusresi_muenchen?igsh=bGllOXBicGR6aGJ3", status: "https://www.servus-resi.de/", contact: ""},
+  {name: "Schmatz Naturkost", address: "\"Holzstraße 49", website: "https://www.instagram.com/schmatz.naturkost/?hl=de", status: "http://www.schmatz-naturkost.de/", contact: ""},
+  {name: "Der Weinladen Weinhandelsgesellschaft", address: "\"Hartmannstraße 8", website: "--", status: "--", contact: ""},
+  {name: "Shang Hai Market", address: "\"Herzogstraße 2", website: "--", status: "--", contact: "don't contact anymore (20/08)\""},
+  {name: "Asiamarkt Freimann", address: "\"Freisinger Landstraße 28", website: "--", status: "asiamarkt-freimann.de", contact: "waiting for the manager to call back (20/6)\""},
+  {name: "Cafe Zeitgeist", address: "\"Türkenstraße 74", website: "--", status: "https://www.089zeitgeist.de/", contact: ""}
+];
+
+const map = L.map('map').setView([48.137154, 11.576124], 12);
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  maxZoom: 19,
+  attribution: '&copy; OpenStreetMap'
+}).addTo(map);
+
+const delay = ms => new Promise(r => setTimeout(r, ms));
+
+async function addMarkers() {
+  for (const shop of shops) {
+    const query = encodeURIComponent(shop.address + ', München');
+    try {
+      const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${query}`);
+      const data = await res.json();
+      if (!data.length) continue;
+
+      const lat = data[0].lat;
+      const lon = data[0].lon;
+
+      let popup =
+        `<b>${shop.name}</b><br>${shop.address}<br>` +
+        (shop.website ? `<a href="${shop.website}" target="_blank">Website</a><br>` : "") +
+        (shop.status ? `<small>Status: ${shop.status}</small><br>` : "") +
+        (shop.contact ? `<small>Kontakt: ${shop.contact}</small>` : "");
+
+      L.marker([lat, lon]).addTo(map).bindPopup(popup);
+    } catch (e) {
+      console.error("Geocoding Fehler:", shop.name, e);
+    }
+    await delay(700);
+  }
+}
+
+addMarkers();
+</script>
+</body>
+</html>
